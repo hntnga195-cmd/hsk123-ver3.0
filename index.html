@@ -220,7 +220,7 @@ function say(text,rate,g){return new Promise(res=>{if(!hasSpeech||!VOICES.length
   
   let done=false;const fin=()=>{if(!done){done=true;res();}};u.onend=u.onerror=fin;
   setTimeout(fin,Math.max(4000,text.length*450/(u.rate||1)+3000));speechSynthesis.speak(u);}catch(e){res();}});}
-function stopSpeech(){runId++;document.querySelectorAll('audio').forEach(a=>a.pause());if(window.exAud)window.exAud.pause();try{speechSynthesis.cancel();}catch(e){}try{if(au)au.pause();}catch(e){}}
+function stopSpeech(){runId++;document.querySelectorAll('audio').forEach(a=>a.pause());if(window.exAud){const prev=window.exAud;window.exAud=null;prev.pause();}try{speechSynthesis.cancel();}catch(e){}try{if(au)au.pause();}catch(e){}}
 document.addEventListener('click',()=>{try{pickVoice();}catch(e){}},{once:true});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();stopSpeech();say(b.dataset.say,store.get('rate',0.85),b.dataset.g||'f');}},true);
 
@@ -364,6 +364,44 @@ function exScore(L,sec,a){let r=0,t=0,done=0;exItems(L,sec).forEach(({typ,it,key
 const optB=(key,o,ans,picked,fmt,uncertain=false)=>`<div class="opts">${o.map((t,i)=>{
   const cls=picked===undefined?'':uncertain?(i===picked?'chosen':''):(i===ans?'right':(i===picked?'wrong':''));
   return `<button class="opt sm ${cls}" data-k="${key}" data-v="${i}" ${picked!==undefined?'disabled':''}><span class="lt">${LET[i]}</span>${fmt?fmt(t):esc(t)}</button>`;}).join('')}</div>`;
+/* Listening exercise clips, using already-deployed audio. */
+const WB3_CUTS={"1":[[89.86,111.15],[116.84,132.53],[138.24,165.18],[230.02,263.04],[274.86,305.28],[317.15,354.83],[366.72,406.05],[417.75,450.12],[462.01,498.1],[509.92,558.05]],"2":[[83.03,101.74],[107.43,127.31],[133.16,158.37],[223.95,259.31],[271.06,311.92],[323.86,372.16],[384.04,422.91],[434.68,469.19],[481.13,507.36],[519.17,565.9]],"3":[[82.84,99.49],[105.29,125.85],[131.58,149.8],[214.95,245.49],[257.37,293.39],[305.56,357.31],[369.27,408.29],[420.11,454.74],[466.69,499.73],[511.74,558.86]],"4":[[83.58,105.14],[110.94,138.02],[143.9,171.53],[236.93,270.85],[282.65,319.71],[331.61,379.95],[391.91,430.98],[442.76,472.89],[485.01,509.93],[521.92,560.72]],"5":[[82.46,98.34],[104.15,124.56],[130.37,151.47],[216.79,254.41],[266.22,301.01],[312.82,373.74],[385.78,424.66],[436.47,470.47],[482.43,512.44],[524.3,568.14]],"6":[[83.22,102.01],[107.93,125.25],[131.03,153.78],[218.96,251.26],[263.16,294.39],[306.24,374.2],[386.25,425.15],[436.92,479.77],[491.59,538.95],[550.75,601.92]],"7":[[83.63,119.79],[125.57,148.49],[154.28,174.94],[240.12,275.17],[287.08,327.61],[339.68,385.18],[397.21,436.2],[448.05,479.86],[491.71,529.73],[541.46,583.01]],"8":[[82.53,100.68],[106.33,124.2],[130.01,148.47],[213.87,244.15],[256.24,286.92],[299.2,359.93],[371.87,410.89],[422.86,462.34],[474.82,504.04],[515.87,560.45]],"9":[[82.31,98.1],[103.69,118.39],[124.03,143.67],[209.09,249.86],[261.97,296.28],[308.5,360.29],[372.2,411.04],[423.01,461.39],[473.47,507.28],[519.19,556.53]],"10":[[83.19,102.52],[108.26,128.93],[134.73,153.99],[219.39,264.08],[276.27,318.67],[330.88,375.85],[387.84,426.74],[438.71,473.45],[485.52,518.19],[530.14,575.93]],"11":[[83.5,98.91],[104.49,119.72],[125.61,150.09],[215.47,249.54],[261.6,295.65],[307.93,358.69],[370.74,409.82],[421.79,462.32],[474.51,512.79],[524.7,575.75]],"12":[[84.35,106.67],[112.29,132.42],[138.31,172.06],[237.52,278.38],[290.52,337.37],[349.67,395.22],[407.37,446.36],[458.33,499.32],[511.38,543.83],[555.7,600.13]],"13":[[83.76,102.43],[108.19,129.04],[134.78,155.74],[221.11,255.2],[267.26,297.36],[309.59,356.82],[368.8,407.79],[419.75,459.7],[471.76,514.88],[526.9,565.93]],"14":[[83.72,99.13],[104.81,119.94],[125.72,151.87],[217.24,256.85],[268.94,309.65],[321.88,376.53],[388.57,427.6],[439.53,479.64],[491.86,529.27],[541.22,579.56]],"15":[[83.14,101.71],[107.37,128.87],[134.72,159.31],[224.78,259.58],[271.51,307.17],[319.46,358.45],[370.54,409.53],[421.49,471.49],[483.63,529.31],[541.31,584.6]],"16":[[83.83,108.84],[114.62,139.03],[144.89,164.98],[230.39,269.36],[281.55,324.55],[336.79,401.05],[412.99,452.0],[463.97,505.71],[517.71,553.52],[565.4,600.99]],"17":[[84.05,101.13],[106.83,124.31],[130.18,145.72],[211.16,242.31],[254.37,291.2],[303.42,349.14],[361.29,400.4],[412.36,452.29],[464.33,500.58],[512.49,554.85]],"18":[[82.99,100.18],[105.88,125.81],[131.57,151.81],[217.25,252.54],[264.62,299.92],[312.29,359.92],[372.05,410.92],[422.89,458.1],[470.23,508.13],[520.06,574.25]]};
+const WB12_SPLIT={
+  106:{'9':['aud/h1_06.mp3',16.72,44.55],'10':['aud/h1_06.mp3',59.58,86.49]},
+  110:{'4':['aud/h1_10.mp3',0,7.93],'5':['aud/h1_10.mp3',22.62,33.85]}
+};
+function clip12(L,it){
+ const p=WB12_SPLIT[L.n]?.[String(it.n)];
+ if(p)return {u:p[0],a:p[1],b:p[2]};
+ if(it.au&&Number.isFinite(+it.t0)&&Number.isFinite(+it.t1)&&+it.t1>+it.t0)return {u:it.au,a:+it.t0,b:+it.t1};
+ return null;
+}
+function clipButton(u,a,b){
+ return '<button class="btn play" data-au="'+esc(u)+'" data-t0="'+a+'" data-t1="'+b+'" aria-label="Nghe câu hiện tại">▶ Nghe</button>';
+}
+function bindClipButtons(){
+ document.querySelectorAll('[data-au]').forEach(b=>b.onclick=()=>{
+  const u=b.dataset.au,t0=+b.dataset.t0,t1=+b.dataset.t1,key=u+'#'+t0+','+t1;
+  if(window.exAud&&window.exAud._k===key){stopSpeech();return;}
+  stopSpeech();
+  const a=new Audio(u);a._k=key;window.exAud=a;
+  const idle=()=>{b.textContent='▶ Nghe';if(window.exAud===a)window.exAud=null;};
+  const finish=()=>{a.pause();idle();};
+  const fail=()=>{finish();b.textContent='⚠ Nghe lại';};
+  a.onpause=idle;a.onended=idle;a.onerror=fail;
+  a.playbackRate=store.get('audioRate',1);
+  a.addEventListener('timeupdate',()=>{if(window.exAud!==a||a.currentTime>=t1)finish();});
+  a.addEventListener('loadedmetadata',()=>{
+   if(window.exAud!==a){a.pause();return;}
+   if(t0>=a.duration){fail();return;}
+   if(a.currentTime<t0-.1)try{a.currentTime=t0;}catch(e){fail();}
+  },{once:true});
+  // Seek before play, including when metadata has not yet loaded, so user activation is retained on mobile.
+  try{a.currentTime=t0;}catch(e){}
+  b.textContent='⏸ Dừng';
+  a.play().then(()=>{if(window.exAud!==a)a.pause();}).catch(()=>{if(window.exAud===a)fail();});
+ });
+}
 function renderEx(){
  if(lv===3){renderEx3();return;}
 
@@ -372,19 +410,17 @@ function renderEx(){
   const L=ALL.find(l=>l.n===ex.n),a=exAns(ex.n);
   const secs=SECN.filter(([k])=>exItems(L,k).length);if(!secs.find(x=>x[0]===ex.sec))ex.sec=(secs[0]||SECN[0])[0];
   const sec=ex.sec,Q=exItems(L,sec),[r,t,done]=exScore(L,sec,a),pk='exPos'+L.n+sec;let qi=Math.max(0,Math.min(Q.length-1,+store.get(pk,0)));
-  const prevWrap=sec==='nghe'?document.querySelector('#native12Wrap'):null;
-  const oldAudio=prevWrap&&prevWrap.dataset.lesson===String(L.n)?prevWrap:null;
   let h=`<div class="bar"><select id="exN" aria-label="Chọn bài">${ALL.map(l=>`<option value="${l.n}" ${l.n===ex.n?'selected':''}>Bài ${num(l)} · ${esc(l.title.split(' · ')[0])}</option>`).join('')}</select></div>
   <div class="bar">${seg('exsec',secs,sec)}</div>
   <div class="bar"><span class="sub">Khớp đáp án tham khảo <b style="color:var(--ink)">${r}</b>/${t} câu được đối chiếu · ${done}/${Q.length} đã làm</span></div>
-  <h3 class="sh">${SECH[sec]}</h3>${sec==='nghe'?'<p class="sub">Các câu có nút Nghe audio dùng trích đoạn có sẵn; các câu Nghe còn lại là bài luyện bổ sung bằng giọng đọc.</p>':''}`;
-  if(sec==='nghe')h+=workbook12(L);
+  <h3 class="sh">${SECH[sec]}</h3>`;
   if(Q.length){const {typ,it}=Q[qi];const wb=['wn','wd','wt','ww','doc'].includes(typ);h+='<div class="note answer-audit"><b>'+ (it.auditStatus==='uncertain'?'⚠ Đáp án có thể chưa chính xác · Không tính điểm':wb?'Đáp án gợi ý · Có thể chưa chính xác':'Đáp án tham khảo · Bài luyện bổ sung')+'</b><div>'+ (it.auditStatus==='uncertain'?'Cần đối chiếu đề và bản thu gốc trước khi xác nhận.':wb?'Chưa đối chiếu khóa đáp án chính thức của nhà xuất bản. Màu xanh/đỏ chỉ biểu thị khớp/chưa khớp gợi ý.':'Đã kiểm tra tính nhất quán với dữ liệu bài học; không phải đáp án chính thức của nhà xuất bản.') + (['xep','ww'].includes(typ)?' Có thể có nhiều cách sắp xếp hợp lệ; chỉ tự đối chiếu với câu mẫu, không tính điểm.':'') +'</div></div>';}
   if(!Q.length)h+='<div class="empty">Bài này chưa có bài tập phần này.</div>';
   h+=`<div class="q"><div class="chips" id="ex12nav">${Q.map((x,i)=>`<button class="chip ${a[x.key]!==undefined?'done':''}" aria-pressed="${i===qi}" data-i="${i}">${i+1}</button>`).join('')}</div></div>`;
   h+=Q.slice(qi,qi+1).map(({typ,it,key:k})=>{const i=qi,p=a[k],dn=p!==undefined;
-    if(typ==='wn'){const pair=String(it.rng).includes('–');
-      const prev=Q.slice(0,i).reverse().find(x=>x.typ==='wn'&&x.it.au)?.it;const ai=it.au?it:prev;const bt=ai?.au?`<button class="btn play" data-au="${esc(ai.au)}" data-t0="${ai.t0||0}" data-t1="${ai.t1||0}">▶ Nghe audio</button><span class="sub">${pair?'audio chung cho 2 câu · ':''}nghe 2 lần</span>`:`<span class="sub">dùng audio ở câu trước</span>`;
+    if(typ==='wn'){
+      const clip=clip12(L,it);
+      const bt=clip?clipButton(clip.u,clip.a,clip.b)+'<span class="sub">Workbook</span>':`<button class="btn play" data-say="${esc(it.z)}">▶ Nghe</button><span class="sub">Giọng đọc · bản chép lời</span>`;
       return `<div class="q"><div class="qh"><b>${i+1}.</b><span class="sub">Workbook câu ${esc(it.n)}</span>${bt}</div>${optB(k,it.o,it.a,p,z=>`<span class="han">${esc(z)}</span>`,it.auditStatus==='uncertain')}${dn?`<div class="han st">${esc(it.z)}</div>${it.auditNote?'<div class="note">'+esc(it.auditNote)+'</div>':''}`:''}</div>`;}
     if(typ==='vocab')return `<div class="q"><div class="qh"><b>${i+1}.</b><span class="sub">Từ vựng · chọn đáp án phù hợp</span></div><div class="han qq">${esc(it.q)} ${/[\u3400-\u9fff]/.test(it.q)?spkBtn(it.q):''}</div>${it.py?`<div class="py">${esc(it.py)}</div>`:''}${optB(k,it.o,it.a,p,z=>`<span>${esc(z)}</span>`)}</div>`;
     if(typ==='wd')return `<div class="q"><div class="qh"><b>${i+1}.</b><span class="sub">${esc(it.lb||'')}</span></div><div class="han qq">${esc(it.q)} ${spkBtn(it.q.replace(/（　）/g,''))}</div>${optB(k,it.o,it.a,p,z=>`<span class="han">${esc(z)}</span>`)}</div>`;
@@ -402,24 +438,13 @@ function renderEx(){
     return `<div class="q"><div class="han qq">${i+1}. ${esc(it.zh)}</div><div class="opts">${[[true,'Đúng ✓'],[false,'Sai ✗']].map(([v,tt])=>`<button class="opt sm ${!dn?'':(v===ans?'right':(v===p?'wrong':''))}" data-k="${k}" data-v="${v?1:0}" ${dn?'disabled':''}>${tt}</button>`).join('')}</div>${dn?`<div class="sub">${esc(it.e)}</div>`:''}</div>`;
   }).join('');
   h+=`<div class="nav q3nav"><button class="btn" id="exPrev" ${qi===0?'disabled':''}>← Trước</button><button class="btn pri" id="exNext" ${qi>=Q.length-1?'disabled':''}>Sau →</button></div><div class="bar"><button class="btn" id="exReset">Làm lại phần này</button></div>`;
-  const wasPlaying=oldAudio&&!oldAudio.querySelector('audio').paused;
   $('#panel').innerHTML=h;
-  if(sec==='nghe'){const nw=document.querySelector('#native12Wrap');if(nw&&oldAudio){nw.replaceWith(oldAudio);const aud=oldAudio.querySelector('audio');if(wasPlaying&&aud.paused)aud.play().catch(()=>{});}else if(nw)bindWorkbook12(L);}
-  const goto=i=>{store.set(pk,i);renderEx();};$('#exPrev').onclick=()=>goto(qi-1);$('#exNext').onclick=()=>goto(qi+1);document.querySelectorAll('#ex12nav button').forEach(b=>b.onclick=()=>goto(+b.dataset.i));
-  const keep=()=>{const y=window.scrollY;renderEx();window.scrollTo(0,y);};
+  bindClipButtons();
+  const goto=i=>{stopSpeech();store.set(pk,i);renderEx();};$('#exPrev').onclick=()=>goto(qi-1);$('#exNext').onclick=()=>goto(qi+1);document.querySelectorAll('#ex12nav button').forEach(b=>b.onclick=()=>goto(+b.dataset.i));
+  const keep=()=>{stopSpeech();const y=window.scrollY;renderEx();window.scrollTo(0,y);};
   $('#exN').onchange=e=>{ex.n=+e.target.value;store.set('exN',ex.n);Object.keys(wbuild).forEach(k=>delete wbuild[k]);stopSpeech();renderEx();};
   document.querySelectorAll('[data-seg=exsec]').forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;ex.sec=b.dataset.v;store.set('exSec',ex.sec);stopSpeech();renderEx();});
   document.querySelectorAll('.opt[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;setAns(ex.n,k,k.startsWith('doc')?b.dataset.v==='1':+b.dataset.v);keep();});
-  document.querySelectorAll('[data-au]').forEach(b=>b.onclick=()=>{const u=b.dataset.au,t0=+b.dataset.t0,t1=+b.dataset.t1,key=u+'#'+t0;const idle=()=>{document.querySelectorAll('[data-au]').forEach(x=>x.textContent='▶ Nghe audio');};
-    if(window.exAud&&!window.exAud.paused&&window.exAud._k===key){window.exAud.pause();idle();return;}
-    if(window.exAud)window.exAud.pause();const native=document.querySelector('#nativeAudio');if(native)native.pause();try{speechSynthesis.cancel()}catch(e){}idle();
-    const au=new Audio(u);au._k=key;window.exAud=au;b.textContent='⏸ Dừng';
-    const stop=()=>{au.pause();b.textContent='▶ Nghe audio';};
-    au.onerror=()=>{b.textContent='⚠ Không tải được audio, thử lại';};
-    au.onended=stop;
-    au.addEventListener('timeupdate',()=>{if(t1&&au.currentTime>=t1)stop();});
-    const go=()=>{if(t0)try{au.currentTime=t0;}catch(e){}au.play().catch(()=>{if(b.textContent.startsWith('⏸'))b.textContent='▶ Nghe audio';});};
-    if(au.readyState>=1)go();else au.addEventListener('loadedmetadata',go,{once:true});});
   document.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{const k=b.dataset.wk;(wbuild[k]=wbuild[k]||[]).push(+b.dataset.v);keep();});
   document.querySelectorAll('[data-wreset]').forEach(b=>b.onclick=()=>{delete wbuild[b.dataset.wreset];keep();});
   document.querySelectorAll('[data-wcheck]').forEach(b=>b.onclick=()=>{const k=b.dataset.wcheck,m=Q.find(q=>q.key===k),it=m.it;setAns(ex.n,k,wbuild[k].map(j=>it.tk[j]).join(''));delete wbuild[k];keep();});
@@ -533,7 +558,7 @@ function renderEx3(){
   $('#ex3nav').innerHTML=ns.map(x=>'<button class="chip '+(val(x).trim()?'done':'')+'" aria-pressed="'+(x===current)+'" data-n="'+x+'">'+x+'</button>').join('');
   $('#ex3nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.n));
  };
- const go=x=>{if(x<f||x>last)return;current=x;store.set(partKey,x);refreshNav();question();};
+ const go=x=>{if(x<f||x>last)return;stopSpeech();current=x;store.set(partKey,x);refreshNav();question();};
  const record=v=>{setAns(L.n,qkey(current),v);refreshNav();};
  const result=()=>{const a=answer(current),u=val(current);if(!rev3||!a)return '';
   if(isBank)return '<div class="fb"><b>Đáp án gợi ý</b><div class="han">'+esc(a)+'</div></div>';
@@ -542,7 +567,7 @@ function renderEx3(){
  };
  const question=()=>{
   const x=current,q=D.q[x],u=val(x),a=answer(x),os=(lettr,b)=>opt3(lettr,b,u,a);
-  let h='<div class="qh"><b>Câu '+x+' / '+last+'</b></div>';
+  let h='<div class="qh"><b>Câu '+x+' / '+last+'</b>'+(sec==='nghe'?clipButton(wb3(n),...WB3_CUTS[n][x-1]):'')+'</div>';
   if(isBank){
    h+='<span class="sub">Điền từ thích hợp từ bảng từ gợi ý.</span><img class="bankpic" src="'+img3(D.extraBank.table)+'" alt="Bảng từ gợi ý">'+strip3([D.extraBank.prompts[x-1]])+'<input id="q3input" class="han answerinput" type="text" lang="zh-CN" placeholder="Nhập từ" value="'+esc(u)+'">';
   }else if(q.kind==='picture'){
@@ -563,19 +588,19 @@ function renderEx3(){
   const orig=isBank?L.extraPages.at(-1)?.data:origPage3(L,x);
   if(orig)h+='<details><summary class="sub">Xem trang workbook gốc</summary><img class="scanpic" loading="lazy" src="'+img3(orig)+'" alt="Trang workbook"></details>';
   $('#ex3q').innerHTML=h;
-  $('#ex3q').querySelectorAll('.q3opt').forEach(b=>b.onclick=()=>{record(b.dataset.v);question();});
+  bindClipButtons();
+  $('#ex3q').querySelectorAll('.q3opt').forEach(b=>b.onclick=()=>{stopSpeech();record(b.dataset.v);question();});
   const inp=$('#q3input');if(inp)inp.oninput=()=>{record(inp.value);$('#q3result').innerHTML=result();};
   $('#q3prev').onclick=()=>go(x-1);$('#q3next').onclick=()=>go(x+1);
  };
  let h='<div class="bar"><select id="exN" aria-label="Chọn bài">'+ALL.map(l=>'<option value="'+l.n+'" '+(l.n===L.n?'selected':'')+'>Bài '+num(l)+' · '+esc(l.title.split(' · ')[0])+'</option>').join('')+'</select></div>';
  h+='<div class="bar">'+seg('exsec',[...SECN,['bank','Từ & chữ Hán']],sec)+'</div>';
- if(sec==='nghe')h+='<div class="bar"><label for="wbTrack" class="sub">Bản thu</label><select id="wbTrack"><option value="lesson">Bài '+n+'</option><option value="mock">Đề kiểm tra tổng hợp</option></select></div>'+player3(wb3(n),'Audio workbook · Bài '+n)+'<div class="note" id="wbHint">Nghe audio gốc và chọn câu 1–10. Chưa có đáp án nghe chính thức, nên phần này lưu lựa chọn nhưng không tự chấm.</div>';
+ if(sec==='nghe')h+='<div class="note">Bấm Nghe ở từng câu. Đã tách đoạn theo khoảng nghỉ của bản thu; cần đối chiếu thêm nếu phát hiện lệch câu. Chưa có đáp án nghe chính thức, không tự chấm.</div>';
  else h+='<div class="note">'+(sec==='doc'?'Chọn đáp án và kiểm tra.':sec==='viet'?'Câu 25–27 kiểm tra chữ Hán, câu 28–30 đối chiếu câu mẫu.':'Luyện từ mới trong workbook.')+' Đáp án gợi ý có thể chưa chính xác; chưa đối chiếu khóa đáp án chính thức của nhà xuất bản. Màu xanh/đỏ chỉ biểu thị khớp/chưa khớp gợi ý.</div>';
  h+='<div class="q"><span id="ex3stat" class="sub"></span><div id="ex3nav" class="chips"></div><div class="bar">'+(sec!=='nghe'?'<button class="btn pri" id="ex3check">'+(rev3?'Ẩn đáp án':'Kiểm tra & xem đáp án')+'</button>':'')+'<button class="btn" id="ex3reset">Làm lại</button></div></div><div class="q" id="ex3q"></div>';
  if(sec==='nghe')h+='<details class="q"><summary><b>Luyện nghe bổ sung · có đáp án</b></summary><p class="sub">Đáp án đã đối chiếu với hội thoại bổ sung tự biên soạn; không phải đáp án workbook chính thức.</p>'+L.dialogs.map((d,i)=>'<div class="q"><div>'+(i+1)+'. '+esc(d.vi)+'</div><button class="btn" data-say="'+esc(d.lines.map(x=>x.hz).join(' '))+'">▶ Nghe đoạn</button><div class="han">'+esc(d.q)+'</div><div class="opts">'+d.options.map((o,j)=>({o,j})).sort((a,b)=>((a.j+i+n)%3)-((b.j+i+n)%3)).map(({o,j})=>'<button class="opt sm supp3" data-j="'+j+'">'+esc(o)+'</button>').join('')+'</div><div class="sub suppResult"></div></div>').join('')+'</details>';
  if(isBank&&L.extraPages.length>1)h+='<details class="q"><summary><b>Trang luyện viết thêm trong workbook</b></summary>'+L.extraPages.slice(0,-1).map((p,i)=>'<details><summary class="sub">Trang '+p.number+'</summary><img class="scanpic" loading="lazy" src="'+img3(p.data)+'" alt="Trang luyện viết"><textarea class="han answerinput copy3" data-i="'+i+'" rows="4" placeholder="Gõ chữ để luyện tập">'+esc(store.get('copy3'+L.n+':'+i,''))+'</textarea></details>').join('')+'</details>';
- $('#panel').innerHTML=h;bindPlayer3();refreshNav();question();
- if($('#wbTrack'))$('#wbTrack').onchange=e=>{const a=$('#nativeAudio');a.pause();a.src=e.target.value==='mock'?'audio/hsk-3-workbook/mock-test-hsk3.m4a':wb3(n);$('#wbHint').textContent=e.target.value==='mock'?'Đề tổng hợp: audio không khớp với câu hỏi bài hiện tại.':'Nghe audio gốc và chọn câu 1–10. Chưa có đáp án nghe chính thức, phần này lưu lựa chọn nhưng không tự chấm.';};
+ $('#panel').innerHTML=h;refreshNav();question();
  document.querySelectorAll('.copy3').forEach(x=>x.oninput=()=>store.set('copy3'+L.n+':'+x.dataset.i,x.value));
  $('#exN').onchange=e=>{ex.n=+e.target.value;store.set('exN',ex.n);rev3=false;stopSpeech();renderEx3();};
  document.querySelector('[data-seg=exsec]').onclick=e=>{const b=e.target.closest('button');if(!b)return;ex.sec=b.dataset.v;store.set('exSec',ex.sec);rev3=false;stopSpeech();renderEx3();};
@@ -604,15 +629,6 @@ function renderBook3(){
 
 /* Original HSK1–2 recordings: track numbers retained, no conjectural alignment. */
 function original12(kind,n){return A12?.[String(lv)]?.[kind]?.[String(n)]||[];}
-function workbook12(L){
- const lesson=original12('workbook',num(L)),mock=original12('workbook','mock');
- const tracks=[...lesson,...mock];if(!tracks.length)return '';
- return '<div id="native12Wrap" data-lesson="'+L.n+'"><div class="bar"><label class="sub" for="wb12Track">Audio workbook gốc</label><select id="wb12Track" aria-label="Chọn bản thu workbook">'+tracks.map((t,i)=>'<option value="'+i+'">'+(i<lesson.length?'Bài '+num(L)+' · '+esc(t.label):'Đề tổng hợp · '+esc(t.label))+'</option>').join('')+'</select></div>'+player3(tracks[0].url,'Bản thu workbook gốc')+'<div class="note" id="wb12Hint">Bản thu đầy đủ theo bài. Chưa xác minh mốc thời gian tương ứng với từng câu trên web. Dùng nút Nghe audio trong câu (nếu có) để nghe trích đoạn cũ.</div></div>';
-}
-function bindWorkbook12(L){
- const lesson=original12('workbook',num(L)),tracks=[...lesson,...original12('workbook','mock')];if(!tracks.length)return;
- bindPlayer3();$('#wb12Track').onchange=e=>{const i=+e.target.value,a=$('#nativeAudio');a.pause();a.src=tracks[i].url;$('#nativeErr').textContent='';a.playbackRate=store.get('audioRate',1);$('#wb12Hint').textContent=i>=lesson.length?'Đề tổng hợp: không tương ứng các câu bài hiện tại.':'Bản thu đầy đủ theo bài; chưa xác minh mốc thời gian tương ứng từng câu trên web.';};
-}
 let shadow12Lesson=null,shadow12Track=0;
 function renderBook12(){
  const ls=ALL.filter(l=>sel.has(l.n));if(!ls.length){$('#panel').innerHTML=shadow3bar()+'<div class="empty">Chọn bài để nghe.</div>';bindShadow3Mode();return;}
