@@ -194,6 +194,19 @@ details.les[open]>summary{border-bottom:1px solid var(--line)}
 .hk50controls{align-items:center;flex-wrap:wrap;gap:8px}.hk50controls label,.hk50select{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.hk50select select{flex:1;min-width:0}.hk50nums{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}.hk50nums button{padding:9px 2px;min-width:0}.hk50nums .hk50done:not(.pri){box-shadow:inset 0 -3px var(--ok)}.hk50prompt{text-align:center;margin:8px 0;line-height:1.5}.hk50note{background:var(--soft);border-radius:9px;padding:9px;font-size:13px;line-height:1.5}.hk50controls select{min-width:86px}.hkanswer audio{max-width:100%;width:100%}
 @media(max-width:520px){.hk50nums{grid-template-columns:repeat(5,minmax(0,1fr))}.hk50nums button{min-height:40px}.hk50controls label{width:100%;justify-content:space-between}.hk50controls select{width:55%}}
 
+
+.hkg .gbody{gap:12px}
+.hkg p{margin:5px 0 0;line-height:1.55}
+.hkg .formula{margin:6px 0 0;font-size:15px;line-height:1.6}
+.hkg-samples{display:flex;flex-direction:column;gap:8px}
+.hkg-row,.hkg-example{background:var(--soft);border-radius:8px;padding:9px 11px;min-width:0;overflow-wrap:anywhere}
+.hkg-step{display:block;color:var(--accent);font-size:13px;margin-bottom:4px}
+.hkg-row .han,.hkg-example .han{font-size:17px;line-height:1.65;margin:3px 0}
+.hkg-row .py,.hkg-example .py{font-size:13px;line-height:1.5}
+.hkg-row .vi,.hkg-example .vi{font-size:13px;line-height:1.5;margin-top:4px}
+.hkg-example>b{font-size:14px}
+@media(max-width:520px){.hkg .gbody{padding:10px;gap:10px}.hkg-row,.hkg-example{padding:8px}.hkg .formula{font-size:14px}.hkg-row .han,.hkg-example .han{font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -799,6 +812,7 @@ function renderHKPack(){
  (H.micStatus?'<p class="sub" role="status">'+esc(H.micStatus)+'</p>':'')+
  '<label class="hk50select">Đến câu <select id="hk50Jump" '+(active?'disabled':'')+'>'+qs.map((a,i)=>'<option value="'+i+'" '+(i===H.i?'selected':'')+'>Câu '+a.id+(done.has(a.id)?' · Đã luyện':'')+'</option>').join('')+'</select></label>'+
  '<div class="hk50nums">'+qs.slice(group*10,group*10+10).map((a,i)=>'<button class="btn '+(group*10+i===H.i?'pri':'')+(done.has(a.id)?' hk50done':'')+'" data-hk50-q="'+(group*10+i)+'" '+(active?'disabled':'')+' aria-label="Câu '+a.id+(done.has(a.id)?', đã luyện':'')+'">'+a.id+'</button>').join('')+'</div></div>'+
+ hkGuide(0,active,true)+
  '<div class="hkbox hkquestion" aria-live="polite"><div class="bar hkqtop"><span class="lab">Câu '+q.id+' · '+(H.i+1)+'/50</span><b>'+({ready:'Sẵn sàng',loading:'Đang chuẩn bị…',listen:'Đang nghe',speak:'Nhắc lại ngay',review:'Đối chiếu',error:'Lỗi phát audio'})[H.phase]+'</b></div>';
  if(H.phase==='speak')html+='<div id="hkClock" class="hktimer hkspeaking">'+hkFormat(left)+'</div><div class="progress"><i id="hkProgress" style="width:'+(100*left/(H.total||10))+'%"></i></div><p class="hk50prompt">Nói lại nguyên câu vừa nghe.</p><button class="btn pri" id="hk50Finish">Kết thúc &amp; xem đáp án</button>';
  else if(active)html+='<div class="hkprompt"><div class="hkemoji">♫</div><p>'+ (H.phase==='listen'?'Tập trung nghe. Sau khi âm thanh kết thúc, bạn có 10 giây nhắc lại.':'Đang chuẩn bị câu luyện…')+'</p></div>';
@@ -812,6 +826,7 @@ function renderHKPack(){
  html+='</div><div class="nav hknav"><button class="btn" id="hk50Prev" '+(active||H.i===0?'disabled':'')+'>← Trước</button><button class="btn pri" id="hk50Next" '+(active||H.i===49?'disabled':'')+'>Sau →</button></div>'+
  '<p class="sub hkfoot">Nguồn: Lạc Tại Kỳ Trung · 50 câu HSKK3 nghe và lặp lại. Chữ Hán, Pinyin và nghĩa theo PDF bạn cung cấp; âm thanh được tách theo khoảng nghỉ bản thu, mốc cắt cần đối chiếu nếu có sai lệch. Bản ghi âm chỉ lưu tạm trong tab, không chấm điểm tự động.</p>';
  $('#panel').innerHTML=html;
+ hkBindGuide(0,active,true);
  const bind=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn;};
  bind('hk50Back',()=>hkPackOpen('practice'));bind('hk50Exam',()=>hkPackOpen('exam'));
  bind('hk50Start',hkStart);bind('hk50Finish',hkDone);bind('hk50Show',()=>{stopSpeech();H.show=!H.show;renderHSKK();});
@@ -956,6 +971,55 @@ function hkReviewAll(){
  return '<div class="hkbox"><h2>'+ (done===15?'Hoàn thành đề thi thử!':'Đã dừng đề thi')+'</h2><p>Bạn đã hoàn thành '+done+'/15 câu. Nghe lại, so sánh với câu mẫu và tự đánh giá; không có điểm thi chính thức.</p><button class="btn pri" id="hkAgain">Làm lại đề</button></div>'+
  H.queue.slice(0,done).map((q,i)=>'<details class="les hkresult"><summary>Phần '+(q.section+1)+' · Câu '+q.n+' <span class="sub">'+(H.recs.some(r=>r.q===q&&r.url)?'Có bản ghi':'Xem mẫu')+'</span></summary><div class="gbody">'+(q.section===1?'<img class="hkpic" alt="Tranh đề thi" src="data:image/webp;base64,'+q.img+'">':'')+hkAnswer(q)+'</div></details>').join('');
 }
+
+/* HSKK speaking strategy: reusable in practice and the 50-clip bank. */
+const HK_GUIDES=[
+ {formula:'Nghe cụm từ khóa + đúng thanh điệu/ngữ khí + nhắc lại trọn vẹn (không thêm bớt).',
+  tips:'Bắt Chủ ngữ – Động từ – Tân ngữ trước; chú ý thời gian, địa điểm, bổ ngữ và từ nối. Giữ nhịp ngắt nghỉ giống audio. Nếu bí một từ cuối, ưu tiên giữ đúng cấu trúc ngữ pháp và nói phần nhớ được, thay vì im lặng; không tự thêm ý.',
+  exampleTitle:'Ví dụ: bắt cụm rồi nhắc lại nguyên câu',
+  rows:[
+   ['Chia cụm để ghi nhớ','我昨天 / 在图书馆 / 看了一本书。','Wǒ zuótiān / zài túshūguǎn / kàn le yì běn shū.','Hôm qua tôi đọc một cuốn sách ở thư viện.'],
+   ['Nhắc lại liền mạch','我昨天在图书馆看了一本书。','Wǒ zuótiān zài túshūguǎn kàn le yì běn shū.','Nhắc đúng câu gốc, không thêm hoặc bỏ từ.']
+  ],
+  timing:'8 câu · 10 giây nói/câu sau khi nghe'},
+ {formula:'Bối cảnh (Ai/Ở đâu) + Hành động chính + Chi tiết/Cảm xúc + Kết luận ngắn.',
+  tips:'Khung 3–4 câu ngắn; nhận xét dựa trên chi tiết nhìn thấy, dùng 看起来 khi chỉ suy đoán. Trong 15 giây, ưu tiên câu bối cảnh và hành động; thêm chi tiết/cảm xúc hoặc kết luận nếu còn đủ thời gian.',
+  exampleTitle:'Mẫu câu nhanh (thay phần trong ngoặc)',
+  rows:[
+   ['Bối cảnh + hành động','这幅图里，[人物] 在 [地点] [动作]。','Zhè fú tú lǐ, [rénwù] zài [dìdiǎn] [dòngzuò].','Trong tranh, [người] đang [làm gì] ở [địa điểm].'],
+   ['Chi tiết (nếu có)','旁边还有…… / 他正在……。','Pángbiān hái yǒu… / Tā zhèngzài…','Bên cạnh còn có… / Anh ấy đang…'],
+   ['Trạng thái / cảm xúc','看起来他们很[高兴 / 忙 / 累]，因为……。','Kànqǐlái tāmen hěn [gāoxìng / máng / lèi], yīnwèi…','Trông họ khá [vui / bận / mệt], vì…'],
+   ['Kết luận ngắn (tùy chọn)','我觉得这是一个[有意思 / 常见]的场景。','Wǒ juéde zhè shì yí ge [yǒuyìsi / chángjiàn] de chǎngjǐng.','Mình thấy đây là một khung cảnh [thú vị / thường gặp].']
+  ],
+  example:['这幅图里，一个女孩在图书馆看书。她的旁边有一杯水。她看起来很认真。这里很安静。','Zhè fú tú lǐ, yí ge nǚhái zài túshūguǎn kàn shū. Tā de pángbiān yǒu yì bēi shuǐ. Tā kànqǐlái hěn rènzhēn. Zhèlǐ hěn ānjìng.','Trong tranh, một cô gái đang đọc sách trong thư viện. Bên cạnh cô ấy có một cốc nước. Cô ấy trông rất chăm chú. Nơi này rất yên tĩnh.'],
+  timing:'5 tranh · 15 giây nói/tranh, không chuẩn bị'},
+ {formula:'PREP rút gọn: Quan điểm trực tiếp → Lý do (因为…) → Ví dụ thực tế (比如…) → Chốt lại (所以…).',
+  tips:'Trả lời thẳng vào câu hỏi. Nêu 1–2 lý do có liên quan, thêm ví dụ thực tế rồi chốt ý. Nếu đề yêu cầu kể hoặc giới thiệu, mở đầu bằng thông tin chính và chọn lý do/chi tiết phù hợp; không ép dùng ý kiến ủng hộ.',
+  exampleTitle:'Mẫu câu nhanh theo 4 bước PREP',
+  rows:[
+   ['P · Point — Quan điểm','我觉得……。 / 我最喜欢的是……。','Wǒ juéde… / Wǒ zuì xǐhuan de shì…','Mình thấy… / Điều mình thích nhất là…'],
+   ['R · Reason — Lý do','因为……。 / 一方面……，另一方面……。','Yīnwèi… / Yì fāngmiàn…, lìng yì fāngmiàn…','Vì… / Một mặt…, mặt khác…'],
+   ['E · Example — Ví dụ','比如，我……。','Bǐrú, wǒ…','Ví dụ, mình…'],
+   ['P · Point — Chốt lại','所以，我比较支持……。 / 所以，我很喜欢……。','Suǒyǐ, wǒ bǐjiào zhīchí… / Suǒyǐ, wǒ hěn xǐhuan…','Vì vậy, mình khá ủng hộ… / Vì vậy, mình rất thích…']
+  ],
+  example:['我觉得每天运动很重要。因为运动对身体好，也能让我们放松。比如，我每天晚饭后都去公园走一走，心情就会好一些。所以，我很喜欢散步。','Wǒ juéde měitiān yùndòng hěn zhòngyào. Yīnwèi yùndòng duì shēntǐ hǎo, yě néng ràng wǒmen fàngsōng. Bǐrú, wǒ měitiān wǎnfàn hòu dōu qù gōngyuán zǒu yi zǒu, xīnqíng jiù huì hǎo yìxiē. Suǒyǐ, wǒ hěn xǐhuan sànbù.','Mình nghĩ tập thể dục mỗi ngày rất quan trọng. Vì vận động tốt cho sức khỏe và cũng giúp chúng ta thư giãn. Ví dụ, sau bữa tối mỗi ngày mình đều đi dạo ở công viên, tâm trạng sẽ tốt hơn một chút. Vì vậy, mình rất thích đi bộ.'],
+  timing:'2 câu hỏi · 3 phút chuẩn bị/câu + 90 giây nói/câu'}
+];
+const HK_GUIDE_OPEN={0:true,1:true,2:true,pack:false};
+function hkGuide(section,active=false,pack=false){
+ const g=HK_GUIDES[section],key=pack?'pack':section;
+ const line=(hz,py,vi)=>'<div class="han">'+esc(hz)+'</div><div class="py">'+esc(py)+'</div><div class="vi">'+esc(vi)+'</div>';
+ return '<details class="les hkg" id="hkGuide" '+(!active&&HK_GUIDE_OPEN[key]?'open':'')+'><summary>Công thức trả lời &amp; mẹo luyện</summary><div class="gbody">'+
+ '<div><b>Công thức</b><p class="formula">'+esc(g.formula)+'</p></div>'+
+ '<div><b>Mẹo</b><p>'+esc(g.tips)+'</p></div>'+
+ '<div class="hkg-samples"><b>'+esc(g.exampleTitle)+'</b>'+g.rows.map(r=>'<div class="hkg-row"><b class="hkg-step">'+esc(r[0])+'</b>'+line(r[1],r[2],r[3])+'</div>').join('')+'</div>'+
+ (g.example?'<div class="hkg-example"><b>Ví dụ hoàn chỉnh · tham khảo</b>'+line(...g.example)+'</div>':'')+
+ '<p class="sub">'+(pack?'50 câu · 10 giây nói/câu sau khi nghe audio gốc':esc(g.timing))+'</p></div></details>';
+}
+function hkBindGuide(section,active=false,pack=false){
+ const d=$('#hkGuide');if(d&&!active)d.addEventListener('toggle',()=>{if(d.isConnected)HK_GUIDE_OPEN[pack?'pack':section]=d.open;});
+}
+
 function renderHSKK(){
  if(lv!==3)return;
  if(H.mode==='pack'){renderHKPack();return;}
@@ -964,11 +1028,6 @@ function renderHSKK(){
  const q=hkCurrent(),practice=H.mode==='practice',s=q?.section??H.section;
  const left=H.deadline?Math.max(0,Math.ceil((H.deadline-Date.now())/1000)):0;
  const timerOn=H.phase==='prep'||H.phase==='speak';
- const tips=[
- ['[Ai] + [Khi nào / ở đâu] + [Làm gì] + [Kết quả / cảm xúc].','Bắt cụm động từ chính trước. Nếu quên từ phụ, nối chủ ngữ với hành động và giữ nhịp nói.'],
- ['在 + 地点，人物 + 正在 + 动词 + 宾语。','他 / 她看起来很 + tính từ; hoặc tả không gian xung quanh. Hai câu gọn, bám sát ảnh.'],
- ['我觉得…… / 我最喜欢的是……','首先，因为…… 比如…… → 另外，…… → 所以，我觉得……']
- ];
  let html='<div class="hkhead"><div><h2>HSKK · HSK 3</h2><p class="sub">Luyện thi nói HSK 3.0 · 8 câu nghe · 5 tranh · 2 câu hỏi</p></div></div>'+
  '<div class="hkbox"><div class="bar"><label for="hkLesson">Chọn bài</label><select id="hkLesson" '+(lock?'disabled':'')+'>'+Object.entries(HSKK_BANK).map(([i,l])=>'<option value="'+i+'" '+(H.lesson===i?'selected':'')+'>Bài '+i+' · '+esc(l.title.split(' · ')[0])+'</option>').join('')+'<option value="mix" '+(H.lesson==='mix'?'selected':'')+'>Đề tổng hợp (xáo trộn)</option></select></div>'+
  '<div class="hkseg"><button class="btn '+(practice?'pri':'')+'" data-hkmode="practice" '+(lock?'disabled':'')+'>Luyện từng phần</button><button class="btn '+(!practice?'pri':'')+'" data-hkmode="exam" '+(lock?'disabled':'')+'>Thi mô phỏng</button><button class="btn" id="hkOpen50" '+(lock?'disabled':'')+'>50 câu nghe &amp; lặp lại</button></div>'+
@@ -977,7 +1036,7 @@ function renderHSKK(){
  (H.micStatus?'<p class="sub" role="status">'+esc(H.micStatus)+'</p>':'')+'</div>';
  if(practice){
   html+='<div class="hkparts">'+HK_NAMES.map((x,i)=>'<button class="btn '+(s===i?'pri':'')+'" data-hksec="'+i+'" '+(active?'disabled':'')+'>Phần '+(i+1)+'<span>'+x+'</span></button>').join('')+'</div>'+
-  '<details class="les"><summary>Công thức trả lời & mẹo luyện</summary><div class="gbody"><p class="formula">'+esc(tips[s][0])+'</p><p>'+esc(tips[s][1])+'</p><p class="sub">'+['8 câu · 10 giây nói/câu sau khi nghe','5 tranh · 15 giây nói/tranh, không chuẩn bị','2 câu hỏi · 3 phút chuẩn bị/câu + 90 giây nói/câu'][s]+'</p></div></details>'+
+  hkGuide(s,active)+
   '<div class="bar hknums">'+hkPracticeItems().map((_,i)=>'<button class="btn '+(i===H.i?'pri':'')+'" data-hkq="'+i+'" '+(active?'disabled':'')+'>'+ (i+1)+'</button>').join('')+'</div>';
  }else if(H.phase==='ready'&&H.idx===0){
   html+='<div class="hkbox"><h3>Cấu trúc bài thi mô phỏng</h3><div class="hkstructure">'+HK_NAMES.map((n,i)=>'<div><b>Phần '+(i+1)+': '+n+'</b><span>'+['8 câu · 10 giây/câu','5 tranh · 15 giây/tranh','2 câu · 3 phút chuẩn bị + 90 giây nói/câu'][i]+'</span></div>').join('')+'</div><p class="sub">Phần 1 đọc tự động một lần; phần 2 hiện tranh và bắt đầu đếm ngay; phần 3 hiện câu hỏi, có thời gian chuẩn bị. Các câu tự chuyển và đáp án chỉ hiện khi kết thúc.</p><button class="btn pri" id="hkStart">Bắt đầu thi thử 15 câu</button></div>';
@@ -1016,6 +1075,7 @@ function renderHSKK(){
  if(practice)html+='<div class="nav hknav"><button class="btn" id="hkPrev" '+(H.i===0||active?'disabled':'')+'>← Trước</button><button class="btn pri" id="hkNext" '+(H.i===hkPracticeItems().length-1||active?'disabled':'')+'>Sau →</button></div>';
  html+='<p class="sub hkfoot">Đề luyện tự biên soạn theo chủ đề giáo trình, không phải đề thi chính thức. Bài mẫu và pinyin tham khảo; ảnh trích giáo trình/workbook. Giọng phát bằng giọng tiếng Trung đã chọn trong tab Giọng đọc.</p>';
  $('#panel').innerHTML=html;
+ if(practice)hkBindGuide(s,active);
  const bind=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn;};
  if($('#hkLesson'))$('#hkLesson').onchange=e=>{hkReset();H.lesson=e.target.value;renderHSKK();};
  if($('#hkMic'))$('#hkMic').onchange=e=>{H.mic=e.target.checked;};
