@@ -1,0 +1,65 @@
+HSK 3.0 — HSK 1 · 2 · 3 | Bản web hợp nhất v5
+=================================================
+NỘI DUNG
+• HSK1: 15 bài, 328 thẻ từ.
+• HSK2: 15 bài, 214 thẻ từ.
+• HSK3: 18 bài, 491 thẻ từ.
+• Tổng cộng: 48 bài, 1.033 thẻ từ, 149 mục ngữ pháp,
+  278 đoạn luyện nói; 453 file audio (27 MP3 và 426 M4A).
+  Thêm 263 bản thu gốc HSK1–2 từ bốn ZIP mới.
+• HSK1/HSK2 giữ nội dung bài tập, shadowing, audio trích đoạn
+  của bản gốc. Thêm audio workbook đầy đủ ở Bài tập → Nghe,
+  audio textbook ở Luyện nói → Audio giáo trình. Bài bổ sung dùng TTS.
+• HSK3 giữ 540 câu workbook, 90 câu Word Bank,
+  audio textbook/workbook gốc và bốn đoạn luyện nói bổ sung/bài.
+• Chữ Hán, pinyin, nghĩa Việt, ví dụ, pinyin ví dụ, dịch ví dụ,
+  bộ thủ và liên tưởng ghi nhớ. Không có điều kiện mở khóa.
+• Tab Ủng hộ dùng mã QR và thông tin chuyển khoản từ bản bạn cung cấp.
+  Hoàn toàn tự nguyện.
+
+MỞ TRANG
+1. Giải nén toàn bộ ZIP, giữ nguyên index.html, hsk1.json, hsk2.json,
+   hsk3.json, chars.json, quiz3.json, textbook3.json, audio12.json, qr.png,
+   aud/, audio/ và assets/.
+2. Cách dùng khuyên dùng: triển khai lên GitHub + Vercel như bên dưới.
+   Không mở index.html bằng double-click: trình duyệt có thể chặn
+   fetch các file JSON khi dùng file://.
+3. Để dùng trên máy tính khi chưa deploy, mở CMD trong thư mục giải nén
+   (nếu máy đã cài Python): python -m http.server 8000
+   Sau đó mở http://localhost:8000 trong Edge/Chrome.
+
+ĐƯA LÊN GITHUB VÀ VERCEL
+- Tạo repository mới nếu muốn giữ lại bản HSK1–2 và HSK3 cũ.
+- Upload TOÀN BỘ nội dung thư mục vừa giải nén bằng Git Bash.
+  Không chỉ upload index.html; không bỏ thư mục audio, aud, assets.
+- Vercel: New Project → Import repo → Framework Preset: Other;
+  Root Directory ./; Build Command và Install Command để trống;
+  Output Directory mặc định (./). Deploy.
+- Nếu cập nhật repo cũ, giữ nguyên cấu trúc thư mục của bản mới,
+  xóa hsk2.enc, slots.json và zalo-qr.png cũ khỏi repo nếu tồn tại.
+  Không tải file CSV mã mở khóa lên web/GitHub.
+- Tiến độ lưu bằng localStorage trong từng trình duyệt và mỗi tên miền;
+  nếu dùng tên miền cũ HSK1–2 thì dữ liệu cũ được giữ theo cùng key,
+  tên miền mới không tự đồng bộ.
+
+LƯU Ý
+- Chọn nam/nữ trong tab Giọng đọc. Microsoft Edge chỉ phát những giọng
+  thật có trong danh sách Web Speech API của thiết bị. Nếu thiếu giọng
+  nữ/nam Natural, web không thể buộc Edge cung cấp thêm.
+- Bài nghe workbook HSK3 lưu câu trả lời nhưng chưa chấm tự động vì
+  không có khóa đáp án nghe chính thức. Đọc/viết/Word Bank dùng đáp án
+  gợi ý đã có; câu tự do dùng câu mẫu để tự đối chiếu.
+- Audio gốc HSK1–2 hiện có theo tất cả 15 bài mỗi cấp; track workbook
+  tổng hợp có riêng trong danh sách. Mốc thời gian tương ứng từng câu
+  hoặc từng Text chưa được xác minh. Bài nghe bổ sung vẫn dùng TTS.
+- Mọi đáp án workbook chưa có khóa chính thức đều có cảnh báo; các câu
+  nghi vấn cụ thể không tính điểm. Điểm hiển thị là số câu khớp gợi ý,
+  không phải kết quả chấm thi chính thức. Câu sắp xếp/đặt câu tự đối chiếu.
+  Xem KIEM-TRA-DAP-AN.txt để biết phạm vi kiểm tra và các câu cần rà lại.
+- Tài liệu học không chính thức. Mẹo nhớ là liên tưởng học tập,
+  không khẳng định là nguồn gốc lịch sử chữ Hán. Pinyin của các câu
+  mới HSK3 được tạo bằng từ điển và chỉnh theo ngữ cảnh; cần đối
+  chiếu thêm nếu gặp trường hợp đọc đa âm.
+- Mọi dữ liệu và audio trong bản này là từ tài liệu do bạn cung cấp
+  hoặc nội dung học bổ sung. Trước khi công khai, đảm bảo mình có
+  quyền chia sẻ các tài liệu đính kèm.

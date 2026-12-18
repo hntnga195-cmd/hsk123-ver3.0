@@ -1,0 +1,57 @@
+KIỂM TRA ĐÁP ÁN — HSK 1–2–3 (v5)
+=====================================
+1. Phạm vi
+- 48 bài; 2.026 mục trong tab Bài tập (610 HSK1, 786 HSK2,
+  630 HSK3, gồm 90 câu Word Bank HSK3). Ngoài ra 72 câu hỏi
+  nghe bổ sung HSK3 gắn với các đoạn luyện nói tự biên soạn.
+- Kiểm tra tự động cấu trúc câu hỏi, lựa chọn/đáp án hợp lệ,
+  trùng phương án, tính nhất quán dữ liệu HSK1/2 (từ vựng, nghe
+  TTS, điền từ, sắp xếp), mã đáp án HSK3, đường dẫn audio.
+- Đọc lại 108 bản chép lời nghe workbook HSK1/2, kiểm tra
+  các đáp án đọc theo dữ liệu có sẵn; đối chiếu 54 câu điền chữ
+  HSK3 và 42 câu đọc HSK3 (bài 1, 8, 18) với đề đã lưu.
+- 72 đáp án nghe bổ sung HSK3 khớp nội dung đoạn luyện bổ sung.
+- Không có khóa đáp án chính thức của NXB để xác thực toàn bộ.
+  Chưa nghe và chép lại toàn bộ file ghi âm; không coi bản chép lời
+  cũ là bằng chứng chính thức. Không khẳng định 100% đáp án đúng.
+
+2. Những câu nghe có nghi vấn, tạm không tính điểm
+- HSK1 bài 4, workbook câu 4: 他有多少个学生？
+  十人 và 20个 đều có thể đáp lại câu hỏi số lượng nếu không
+  có thông tin bổ sung. Đáp án cũ 20个 cần xác minh.
+- HSK2 bài 8, workbook câu 9: lời thoại nói 桌椅更新 và
+  我们人不多. Trong các đáp án cũ, 桌椅新 là hợp lý nhất,
+  nhưng lý do chọn phòng chưa chắc được phản ánh đầy đủ.
+- HSK2 bài 11, workbook câu 10: bản chép lời không đánh dấu
+  người nói. Theo cách phân lượt lời hợp lý, 李明 mặc quần trắng;
+  đáp án 白色 có thể đúng, cần nghe lại để xác định người nói.
+  Không khẳng định đáp án cũ sai, chỉ chưa đủ căn cứ xác nhận.
+- Các ghi chú cụ thể hiện trực tiếp trong câu trên web sau khi
+  chọn đáp án, để không tiết lộ trước cho người làm bài.
+
+3. Quy tắc hiển thị
+- Workbook: “Đáp án gợi ý · Có thể chưa chính xác” khi chưa có
+  khóa chính thức. Xanh/đỏ chỉ báo khớp/chưa khớp gợi ý.
+- Bài luyện bổ sung: “Đáp án tham khảo”; dữ liệu nhất quán nội bộ
+  không đồng nghĩa xác nhận bằng khóa NXB.
+- HSK3 nghe workbook (180 câu): nghe audio gốc, lưu câu trả lời,
+  không chấm tự động vì chưa có khóa đáp án.
+- Câu sắp xếp / đặt câu mở: hiển thị câu mẫu, không tính sai
+  tuyệt đối vì có nhiều cách diễn đạt đúng.
+- 3 câu nghi vấn ở mục 2 không được tính vào số câu đối chiếu.
+
+4. Audio và kiểm thử
+- 453 file audio tồn tại, đều có codec MP3/AAC và thời lượng dương.
+- Thêm 263 file gốc: HSK1 textbook 93, workbook 34;
+  HSK2 textbook 120, workbook 16. Giữ tên track/thứ tự và
+  chuyển mã AAC mono 24kHz để giảm dung lượng.
+- Audio textbook ở Luyện nói > Audio giáo trình; workbook ở
+  Bài tập > Nghe. Bản thu đầy đủ theo bài, chưa căn đúng mốc
+  từng câu HSK1/2. Chọn track riêng, không tự suy diễn nội dung.
+- Kiểm thử logic JavaScript mô phỏng DOM: 1.033 thẻ từ, 2.026
+  câu, 278 đoạn luyện nói, 357 track textbook.
+- Chưa kiểm thử thực tế trên thiết bị iOS/Android hoặc Edge;
+  cần kiểm tra phát audio và giao diện sau khi deploy Vercel.
+
+Nếu có khóa đáp án chính thức cho từng cấp, nên thay thế các
+đáp án gợi ý bằng khóa đã xác minh và bỏ cảnh báo từng câu.
